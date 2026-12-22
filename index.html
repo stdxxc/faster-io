@@ -15,7 +15,7 @@
     justify-content: center;
     gap: 24px;
     padding: 16px;
-    background: #12141c;
+    background: #05060a;
     color: #e8e9ef;
     font-family: system-ui, sans-serif;
     text-align: center;
@@ -38,23 +38,21 @@
     height: var(--size);
     transform-style: preserve-3d;
   }
+  /* Только рёбра: грани прозрачны, светятся лишь их границы. */
   .face {
     position: absolute;
     inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border: 3px solid #fff9;
-    font-size: calc(var(--size) / 8);
-    font-weight: 700;
-    color: #fff;
+    border: 3px solid #fff;
+    box-shadow:
+      0 0 6px #fff, 0 0 16px #fff, 0 0 32px #ffffff80,
+      inset 0 0 6px #fff, inset 0 0 16px #ffffff80;
   }
-  .front  { background: #e5484de6; transform: translateZ(calc(var(--size) / 2)); }
-  .back   { background: #f76b15e6; transform: rotateY(180deg) translateZ(calc(var(--size) / 2)); }
-  .right  { background: #3e63dde6; transform: rotateY(90deg) translateZ(calc(var(--size) / 2)); }
-  .left   { background: #30a46ce6; transform: rotateY(-90deg) translateZ(calc(var(--size) / 2)); }
-  .top    { background: #8e4ec6e6; transform: rotateX(90deg) translateZ(calc(var(--size) / 2)); }
-  .bottom { background: #b8860be6; transform: rotateX(-90deg) translateZ(calc(var(--size) / 2)); }
+  .front  { transform: translateZ(calc(var(--size) / 2)); }
+  .back   { transform: rotateY(180deg) translateZ(calc(var(--size) / 2)); }
+  .right  { transform: rotateY(90deg) translateZ(calc(var(--size) / 2)); }
+  .left   { transform: rotateY(-90deg) translateZ(calc(var(--size) / 2)); }
+  .top    { transform: rotateX(90deg) translateZ(calc(var(--size) / 2)); }
+  .bottom { transform: rotateX(-90deg) translateZ(calc(var(--size) / 2)); }
   nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
   button {
     padding: 8px 14px;
@@ -74,22 +72,16 @@
 
   <div id="scene">
     <div id="cube">
-      <div class="face front">Перед</div>
-      <div class="face back">Зад</div>
-      <div class="face right">Право</div>
-      <div class="face left">Лево</div>
-      <div class="face top">Верх</div>
-      <div class="face bottom">Низ</div>
+      <div class="face front"></div>
+      <div class="face back"></div>
+      <div class="face right"></div>
+      <div class="face left"></div>
+      <div class="face top"></div>
+      <div class="face bottom"></div>
     </div>
   </div>
 
   <nav>
-    <button data-face="front">Перед</button>
-    <button data-face="back">Зад</button>
-    <button data-face="right">Право</button>
-    <button data-face="left">Лево</button>
-    <button data-face="top">Верх</button>
-    <button data-face="bottom">Низ</button>
     <button id="auto">Автовращение</button>
   </nav>
 
@@ -117,7 +109,6 @@
   function stopMotion() {
     auto = false;
     velocity = { x: 0, y: 0 };
-    cube.style.transition = 'none';
     autoButton.textContent = 'Автовращение';
   }
 
@@ -157,20 +148,6 @@
     e.preventDefault();
     stopMotion();
     rotate(...step);
-  });
-
-  // Поворот, при котором выбранная грань смотрит на зрителя.
-  const views = {
-    front: [0, 0], back: [0, 180], right: [0, -90],
-    left: [0, 90], top: [-90, 0], bottom: [90, 0],
-  };
-  document.querySelectorAll('[data-face]').forEach(button => {
-    button.addEventListener('click', () => {
-      stopMotion();
-      cube.style.transition = 'transform .6s ease';
-      matrix = rotation(...views[button.dataset.face]);
-      render();
-    });
   });
 
   autoButton.addEventListener('click', () => {
